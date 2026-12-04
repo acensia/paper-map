@@ -1,61 +1,54 @@
 # Paper Atlas
 
-A personal research library that maps papers by shared feature tags. Built with React, vinext, and Cloudflare D1.
+A map of the papers in [paper-shelf](https://github.com/acensia/paper-shelf), connected by **edges**:
+one-sentence connections between two papers, written by a person or an agent.
 
-## Run
+Live site (once GitHub Pages is enabled): **https://acensia.github.io/paper-map/**
+
+## How it works
+
+- `shelf/` is a git submodule of paper-shelf. The map reads `shelf/index.json`, which paper-shelf's
+  `scripts/shelf.py` generates from every `paper.yaml`.
+- It is a static site (Vite + React + d3-force): no server, database or login, and nothing can be
+  edited through it. Papers and edges are written in paper-shelf — see its README for
+  `shelf.py edge` and the `paper.yaml` format.
+
+## Reading the map
+
+- **Edges** are the lines. An arrow points from the paper its sentence is about; hover or select a
+  line to read the sentence. Dashed lines were written by an agent (`by:` in paper.yaml) and are not
+  reviewed yet.
+- **Papers** cluster by their first domain. VLA, RL and WM have colors; every other domain is a
+  labeled gray cluster (beyond three, colors stop being reliably distinguishable, including for
+  color-blind readers).
+- **Filters** apply to the map and both tables: search (titles, names and edge sentences), domain,
+  venue, and "only papers with edges". Papers outside the filter but linked to a match appear faded.
+- **Tables:** the Edges and Papers tabs list everything shown on the map.
+- Select a paper for its links and all its edges in both directions, plus a ready-to-copy
+  `shelf.py edge` command. Esc clears the selection.
+
+## Develop
 
 ```sh
+git clone --recurse-submodules https://github.com/acensia/paper-map
+cd paper-map
 npm install
-npm run dev
+npm run dev            # local dev server
+npm test               # unit tests (Node >= 22.18 runs the TypeScript tests directly)
+npm run build          # static site in dist/
+npm run shelf:update   # move the submodule to paper-shelf's newest main
 ```
 
-The development server prints its local URL. D1 runs locally through the Cloudflare Vite plugin; saved papers persist in the local `.wrangler` directory. Hosted deployment uses the Sites D1 database. This version is a single-owner library; deploy with private access.
+## Deploy
 
-## Workflow
+`.github/workflows/pages.yml` builds and publishes to GitHub Pages on every push to `main`, once a
+day, and on demand (Actions → pages → Run workflow). Deploys always use paper-shelf's newest `main`,
+so new edges show up after the next run without bumping the submodule here. Pull requests only
+build and test, against the pinned submodule commit.
 
-- The empty library opens a clearly labeled fictional example map. Examples are never saved automatically.
-- Add papers with title, authors, year, research area, reading status, URL, custom tags, and notes.
-- Research areas determine node colors and initial grouping. Tags determine edges; the connection threshold sets the minimum shared tags. Connections do not imply citation or scientific similarity beyond your annotations.
-- Search title, authors, tags, and notes. Multiple tag filters use AND semantics.
-- Select a node or list row to inspect its notes and shared tags with connected papers. Drag the map to pan; use controls to zoom or reset.
-- Edit or delete papers; export a JSON backup. Import uses the same format and merges by ID. Maximum 500 papers per import.
+One-time setup: repository Settings → Pages → Source: **GitHub Actions**.
 
-Suggested tag dimensions: representation (`geometric`, `3D representation`), capability (`reasoning`, `memory`, `planning`), conditioning (`language-conditioned`), and output (`action generation`, `video prediction`). These are editable annotations, not a claim that the taxonomy is complete.
+## History
 
-## arXiv autofill and AI tags
-
-In **Add paper**, paste an arXiv abstract, PDF, or HTML URL and click **Autofill from arXiv**. The app fetches the title, full author list, original submission year, and abstract from arXiv. Versioned and legacy URLs are supported. Imported fields remain editable and nothing is saved until **Save paper**.
-
-AI tagging is optional. Copy `.dev.vars.example` to `.dev.vars`, set `OPENAI_API_KEY` there, and restart `npm run dev`. `OPENAI_MODEL` defaults to `gpt-4.1-mini`. The key remains on the server; never commit `.dev.vars`. For a hosted version, configure these same values through Sites runtime settings.
-
-The AI receives only the title, abstract, and tag vocabulary, using the [OpenAI Responses API with structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs). It suggests a research area and feature tags, with exact evidence excerpts you can inspect. Suggestions are based on the abstract, not the full paper; review them before saving. Unsupported evidence is discarded. Missing credentials or AI errors still allow metadata import and manual tagging. Existing notes, reading status, and edits made during a request are preserved.
-
-The metadata source is the [arXiv API](https://info.arxiv.org/help/api/user-manual.html). Metadata is cached briefly; requests for different papers are spaced at least three seconds apart per running server instance.
-
-## Data format
-
-```json
-[{
-  "id": "my-paper-1",
-  "title": "Paper title",
-  "authors": "Author names",
-  "year": 2025,
-  "area": "VLA",
-  "tags": ["geometric", "planning"],
-  "status": "Read",
-  "url": "https://example.org/paper",
-  "notes": "Key insight and limitations"
-}]
-```
-
-Areas: `VLA`, `World model`, `Embodied AI`. Statuses: `Read`, `Reading`, `To read`. URL may be empty. Import validates fields before saving atomically. Save errors retain the editor contents.
-
-## Validation
-
-```sh
-npm run build
-npm run lint
-npm run db:generate
-```
-
-The map uses canvas for edges and accessible HTML buttons for nodes. Manual entry works without external APIs. PDF full-text parsing, DOI lookup, citation graphs, and multiple users are outside this version.
+Earlier versions were a ChatGPT Sites / Cloudflare Workers app with a D1 database and in-browser
+editing, mapping papers by shared tags. That code is in the git history.

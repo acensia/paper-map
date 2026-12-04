@@ -1,47 +1,15 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# dependencies and build output
 /node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+/dist
 
-# testing
-/coverage
-
-# next.js
+# local leftovers from the earlier Cloudflare/Next.js setup (see branch archive/cloudflare-hosting)
+/.wrangler/
 /.next/
 /.vinext/
-/out/
+.env*
+.dev.vars*
+*.tsbuildinfo
 
 # misc
 .DS_Store
-*.pem
-
-# debug
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-.dev.vars*
-!.dev.vars.example
-
-# vercel
-.vercel
-
-# typescript
-next-env.d.ts
-/dist/
-/.wrangler/
-/outputs/
-/work/
-
-*.tsbuildinfo

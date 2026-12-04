@@ -1,0 +1,4 @@
+[submodule "shelf"]
+	path = shelf
+	url = https://github.com/acensia/paper-shelf.git
+	branch = main
